@@ -44,6 +44,25 @@ waipio-overlays-dtb-$(CONFIG_ARCH_WAIPIO) += $(WAIPIO_BOARDS) $(NOAPQ_WAIPIO_BOA
 dtb-y += $(waipio-dtb-y)
 
 
+#remove useless qcom device tree in moto build
+ifeq ($(CONFIG_MMI_DEVICE_DTBS),y)
+
+ifeq ($(CONFIG_RTWO_DTB),y)
+KALAMA_BASE_DTB += kalama-rtwo-base.dtb kalama-v2-rtwo-base.dtb
+KALAMA_BOARDS += kalama-rtwo-evb1-overlay.dtbo \
+                 kalama-rtwo-evt1-overlay.dtbo \
+                 kalama-rtwo-prc-dvt1b-overlay.dtbo \
+                 kalama-rtwo-row-dvt1b-overlay.dtbo \
+                 kalama-rtwo-prc-pvt-overlay.dtbo \
+                 kalama-rtwo-na-vzw-evt2-overlay.dtbo
+endif
+
+
+ifeq ($(CONFIG_OBERON_DTB),y)
+KALAMA_BOARDS += kalama-oberon-evb-overlay.dtbo
+endif
+
+else
 KALAMA_BASE_DTB += kalama.dtb kalama-v2.dtb kalama-sg.dtb kalama-qcm.dtb
 KALAMA_APQ_BASE_DTB += kalamap.dtb kalamap-v2.dtb kalamap-sg.dtb kalamap-qcs.dtb
 
@@ -60,6 +79,7 @@ KALAMA_BOARDS += \
 		 kalamap-hdk-overlay.dtbo \
 		 kalamap-sg-hhg-overlay.dtbo \
 		 kalamap-rb5-gen2-overlay.dtbo \
+		 kalamap-rb5-gen2-dvt-overlay.dtbo \
 		 kalamap-aim300-overlay.dtbo
 
 NOAPQ_KALAMA_BOARDS += \
@@ -68,6 +88,7 @@ NOAPQ_KALAMA_BOARDS += \
 		 kalama-pinn-mtp-overlay.dtbo \
 		 kalama-baagha-cdp-overlay.dtbo \
 		 kalama-baagha-mtp-overlay.dtbo
+endif
 
 kalama-dtb-$(CONFIG_ARCH_KALAMA) += \
 	$(call add-overlays, $(KALAMA_BOARDS) $(NOAPQ_KALAMA_BOARDS),$(KALAMA_BASE_DTB))\
@@ -93,6 +114,22 @@ kalama-dtb-$(CONFIG_ARCH_CROW) += \
 	$(call add-overlays, $(CROW_BOARDS) ,$(CROW_BASE_DTB))
 kalama-overlays-dtb-$(CONFIG_ARCH_CROW) += $(CROW_BOARDS) $(CROW_BASE_DTB)
 dtb-y += $(kalama-dtb-y)
+
+#remove useless qcom device tree in moto build
+ifeq ($(CONFIG_MMI_DEVICE_DTBS),y)
+
+ifeq ($(CONFIG_RHODE_DTB),y)
+KHAJE_BASE_DTB += khaje-moto-base.dtb
+KHAJE_BOARDS += khaje-rhode-evt-overlay.dtbo
+endif
+
+ifeq ($(CONFIG_FOGONA_DTB),y)
+KHAJE_BASE_DTB += khaje-moto-base.dtb
+KHAJE_BOARDS += khaje-fogona-evt-overlay.dtbo \
+		khaje-fogona-att.dtbo
+endif
+
+else 
 
 KHAJE_BASE_DTB += khaje.dtb khajep.dtb khajeq.dtb khajeg.dtb khaje-3gb.dtb
 
@@ -137,6 +174,7 @@ KHAJE_BOARDS += \
 		 khajeg-idp-usbc-overlay.dtbo \
 		 khajeg-idp-pm8010-overlay.dtbo \
 		 khajeg-idps-display-90hz-overlay.dtbo
+endif
 
 bengal-dtb-$(CONFIG_ARCH_KHAJE) += \
         $(call add-overlays, $(KHAJE_BOARDS) ,$(KHAJE_BASE_DTB))
@@ -228,7 +266,7 @@ qcs405-dtb-$(CONFIG_ARCH_QCS405) += \
 qcs405-overlays-dtb-$(CONFIG_ARCH_QCS405) += $(QCS405_BOARDS) $(QCS405_BASE_DTB)
 dtb-y += $(qcs405-dtb-y)
 
-TRINKET_BASE_DTB += trinket-iot.dtb trinketp-iot.dtb
+TRINKET_BASE_DTB += trinket-iot.dtb trinketp-iot.dtb trinket.dtb
 
 TRINKET_BOARDS += \
 	trinket-iot-idp-overlay.dtbo \
@@ -240,7 +278,12 @@ TRINKET_BOARDS += \
 	trinketp-iot-dp-idp-overlay.dtbo \
 	trinketp-iot-external-codec-idp-overlay.dtbo \
 	trinketp-iot-usbc-external-codec-idp-overlay.dtbo \
-	trinketp-iot-usbc-idp-overlay.dtbo
+	trinketp-iot-usbc-idp-overlay.dtbo \
+	trinket-dp-idp-overlay.dtbo \
+	trinket-idp-overlay.dtbo \
+	trinket-external-codec-idp-overlay.dtbo \
+	trinket-usbc-external-codec-idp-overlay.dtbo \
+	trinket-usbc-idp-overlay.dtbo
 
 trinket-dtb-$(CONFIG_ARCH_TRINKET) += \
         $(call add-overlays, $(TRINKET_BOARDS) ,$(TRINKET_BASE_DTB))
@@ -293,6 +336,7 @@ sdmsteppeauto-overlays-dtb-$(CONFIG_ARCH_SA6155) += $(SA6155_BOARDS) $(SA6155P_B
 dtb-y += $(sdmsteppeauto-dtb-y)
 
 SDM670_BASE_DTB += qcs605.dtb
+SDM670_LC_BASE_DTB += qcs605-lc.dtb
 
 SDM670_BOARDS += \
 		 qcs605-mtp-overlay.dtbo \
@@ -300,8 +344,15 @@ SDM670_BOARDS += \
 		 qcs605-360camera-overlay.dtbo \
 		 qcs605-external-codec-mtp-overlay.dtbo
 
+SDM670_LC_BOARDS += \
+		qcs605-lc-mtp-overlay.dtbo \
+		qcs605-lc-ipcamera-overlay.dtbo \
+		qcs605-lc-cdp-overlay.dtbo
+
+
 qcs605-dtb-$(CONFIG_ARCH_SDM670) += \
-	$(call add-overlays, $(SDM670_BOARDS) ,$(SDM670_BASE_DTB))
+	$(call add-overlays, $(SDM670_BOARDS) ,$(SDM670_BASE_DTB)) \
+	$(call add-overlays, $(SDM670_LC_BOARDS) ,$(SDM670_LC_BASE_DTB))
 qcs605-overlays-dtb-$(CONFIG_ARCH_SDM670) += $(SDM670_BOARDS) $(SDM670_BASE_DTB)
 dtb-y += $(qcs605-dtb-y)
 

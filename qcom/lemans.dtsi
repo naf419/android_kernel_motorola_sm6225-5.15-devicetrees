@@ -559,9 +559,9 @@
 		read-only;
 		ranges;
 
-		gpu_speed_bin: gpu_speed_bin@4002 {
-			reg = <0x4002 0x2>;
-			bits = <4 8>;
+		gpu_speed_bin: gpu_speed_bin@4003 {
+			reg = <0x4003 0x1>;
+			bits = <5 3>;
 		};
 	};
 
@@ -686,6 +686,7 @@
 		interrupts = <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>,
 			     <GIC_SPI 4 IRQ_TYPE_LEVEL_HIGH>,
 			     <GIC_SPI 5 IRQ_TYPE_LEVEL_HIGH>;
+		power-domains = <&CLUSTER_PD2>;
 
 		apps_rsc_drv2: drv@2 {
 			qcom,drv-id = <2>;
@@ -860,6 +861,8 @@
 		qcom,qmp = <&aoss_qmp>;
 		label = "aop";
 		#mbox-cells = <1>;
+		qcom,subsys-name = "lpass", "cdsp";
+		qcom,rproc-handle = <&adsp_pas>, <&cdsp_pas>;
 	};
 
 	sys-pm-vx@c320000 {
@@ -1939,8 +1942,9 @@
 
 	ufshc_mem: ufshc@1d84000 {
 		compatible = "qcom,ufshc";
-		reg = <0x1d84000 0x3000>;
-		reg-names = "ufs_mem";
+		reg = <0x1d84000 0x3000>,
+		<0x1d88000 0x8000>;
+		reg-names = "ufs_mem", "ufs_ice";
 		interrupts = <GIC_SPI 265 IRQ_TYPE_LEVEL_HIGH>;
 		phys = <&ufsphy_mem>;
 		phy-names = "ufsphy";
@@ -1949,6 +1953,7 @@
 		lanes-per-direction = <2>;
 		dev-ref-clk-freq = <0>; /* 19.2 MHz */
 
+		spm-level = <5>;
 		clock-names =
 			"core_clk",
 			"bus_aggr_clk",
@@ -2092,6 +2097,7 @@
 		lanes-per-direction = <2>;
 		dev-ref-clk-freq = <0>; /* 19.2 MHz */
 
+		spm-level = <5>;
 		clock-names =
 			"core_clk",
 			"bus_aggr_clk",
@@ -2642,6 +2648,7 @@
 		clock-names = "stmmaceth", "pclk", "ptp_ref", "phyaux","sgmi_ref","rgmii";
 		snps,ptp-ref-clk-rate = <230400000>;
 		snps,ptp-req-clk-rate = <125000000>;
+		disable-frame-preem;
 		interrupts-extended = <&intc 0 946 4>;
 		qcom,arm-smmu;
 		gdsc-off-on-suspend;
