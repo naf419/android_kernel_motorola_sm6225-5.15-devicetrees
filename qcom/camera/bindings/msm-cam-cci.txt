@@ -15,17 +15,17 @@ i2c communication.
 First Level Node - CCI device
 ======================================
 
-- cell-index: cci hardware core index
-  Usage: required
-  Value type: <u32>
-  Definition: Should specify the Hardware index id.
-
 - compatible
   Usage: required
   Value type: <string>
   Definition: Should be "qcom,cci".
         In case of cci version 1.2,
         use "qcom,cci-v1.2".
+
+- cell-index: cci hardware core index
+  Usage: required
+  Value type: <u32>
+  Definition: Should specify the Hardware index id.
 
 - reg
   Usage: required
@@ -40,20 +40,15 @@ First Level Node - CCI device
   Definition: Should specify relevant names to each
 	reg property defined.
 
-- reg-cam-base
+- interrupts
   Usage: required
   Value type: <u32>
-  Definition: List of bases.
+  Definition: Interrupt associated with CCI HW.
 
 - interrupt-names
   Usage: required
   Value type: <string>
   Definition: Name of the interrupt.
-
-- interrupts
-  Usage: required
-  Value type: <u32>
-  Definition: Interrupt associated with CCI HW.
 
 - gpios
   Usage: required
@@ -110,16 +105,6 @@ First Level Node - CCI device
   Usage: required
   Value type: <phandle>
   Definition: should contain gdsr regulator used for cci clocks.
-
-- pctrl-idx-mapping
-  Usage: required
-  Value type: <u32>
-  Definition: should contain master index associated with cci hw.
-
-- pctrl-map-names
-  Usage: required
-  Value type: <string>
-  Definition: should contain pctrl-idx-mapping associated mapping name.
 
 - mmagic-supply
   Usage: optional
@@ -193,14 +178,6 @@ Example:
 				"CCI_I2C_CLK0",
 				"CCI_I2C_DATA1",
 				"CCI_I2C_CLK1";
-		pctrl-idx-mapping = <CCI_MASTER_0 CCI_MASTER_1>;
-		pctrl-map-names = "m0", "m1";
-		pinctrl-names = "m0_active", "m0_suspend",
-			"m1_active", "m1_suspend";
-		pinctrl-0 = <&cci0_active>;
-		pinctrl-1 = <&cci0_suspend>;
-		pinctrl-2 = <&cci1_active>;
-		pinctrl-3 = <&cci1_suspend>;
 		i2c_freq_100Khz: qcom,i2c_standard_mode {
 			 hw-thigh = <78>;
 			 hw-tlow = <114>;
@@ -271,32 +248,16 @@ sensor resource.
   Value type: <string>
   Definition: Should be "qcom,cam-res-mgr".
 
-- gpios-shared
+- shared-gpios
   Usage: optional
   Value type: <u32>
   Definition: should contain the gpios which are used by two or more
 	cameras, and these cameras may be opened together.
 
-- gpios-shared-pinctrl
-  Usage: optional
-  Value type: <u32>
-  Definition: should contain the pinctrl gpios which are used by two or more
-	cameras, and these cameras may be opened together.
-
-- shared-pctrl-gpio-names
-  Usage: optional
-  Value type: <string>
-  Definition: List of names to assign the shared pinctrl gpio defined in
-	shared-pinctrl-gpios entry
-	e.g "mclk0", "xyz"
-
 - pinctrl-names
   Usage: optional
   Value type: <string>
   Definition: List of names to assign the shared pin state defined in pinctrl device node
-	string should follow the strict rule which needs to start with shared-pinctrl-gpio-names
-	and followed by "_active" and "_suspend"
-	e.g. "mclk0_active", "mclk0_suspend", "xyz_active", "xyz_suspend"
 
 - pinctrl-<0..n>
   Usage: optional
@@ -305,9 +266,9 @@ sensor resource.
 	controller. These pin configurations are installed in the pinctrl device node.
 
 
-==============================
-CAMERA IMAGE SENSOR/TPG MODULE
-==============================
+=============================
+CAMERA IMAGE SENSOR MODULE
+=============================
 Image sensor node contains properties of camera image sensor
 
 - compatible
@@ -369,18 +330,6 @@ Image sensor node contains properties of camera image sensor
   Value type: <phandle>
   Definition: should contain regulator from which BoB voltage is supplied
 
-- i3c-target
-  Usage: required for I3C targets
-  Value type: <boolean>
-  Definition: A boolean flag to indicate the target being used as an pure I3C
-	target on a I3C bus.
-
-- i3c-i2c-target
-  Usage: required for I3C and I2C mixed bus targets
-  Value type: <boolean>
-  Definition: A boolean flag to indicate the target being used as a I3C as
-	well as I2C target on a I3C bus.
-
 - regulator-names
   Usage: required
   Value type: <string>
@@ -392,13 +341,6 @@ Image sensor node contains properties of camera image sensor
   Value type: <boolean>
   Definition: This property is required if the sw control regulator parameters
 	e.g. rgltr-min-voltage
-
-- aon-camera-id
-  Usage: required
-  Value type: <u8>
-  Definition: This property is required if the sensor is being shared for Main and AON camera.
-	It refers to index of AON Camera.
-	e.g. aon-camera-id = <AON_CAM1>;
 
 - rgltr-min-voltage
   Usage: required
@@ -623,12 +565,6 @@ Image sensor node contains properties of camera image sensor
 	"SET_RATE" clock is enabled and the rate is set to the value specified
 	in the property clock-rates.
 
-- hw-no-ops
-  Usage: optional
-  Value type: <boolean>
-  Definition: Specifies if all hardware operations should be disabled for this
-	sensor device.
-
 =============================
 ACTUATOR MODULE
 =============================
@@ -674,17 +610,6 @@ ACTUATOR MODULE
   Value type: <string>
   Definition: should contain names of all regulators needed by this
 	actuator. i.e. "cam_vaf"
-
-- aon-user
-  Usage: optional
-  Value type: <boolean>
-  Definition: AON support detection
-
-- i3c-target
-  Usage: required for I3C Targets
-  Value type: <boolean>
-  Definition: A boolean flag to indicate the target being used as an pure I3C
-	target on a I3C bus.
 
 - rgltr-cntrl-support
   Usage: optional
@@ -763,12 +688,6 @@ OIS MODULE
   Definition: It is booloean property. This property is required
 	if the code and regulator control parameters e.g. rgltr-min-voltage
 
-- i3c-target
-  Usage: required for I3C Targets
-  Value type: <boolean>
-  Definition: A boolean flag to indicate the target being used as an pure I3C
-	target on a I3C bus.
-
 - rgltr-min-voltage
   Usage: optional
   Value type: <u32>
@@ -794,35 +713,6 @@ OIS MODULE
   Definition: This property is required if the clk is shared clk between different
 	sensor and ois, if this device need to be opened together.
 
-=============================
-I3C ID Table MODULE
-=============================
-
-- i3c-sensor-id-table
-  Usage: optional
-  Value type: <u32 array>
-  Definition: Contains entries for supported I3C Sensors. One entry of this property is
-	of form <mid_num pid_num>.
-
-- i3c-eeprom-id-table
-  Usage: optional
-  Value type: <u32 array>
-  Definition: Contains entries for supported I3C EEPROMs. One entry of this property is
-	of form <mid_num pid_num>.
-
-- i3c-actuator-id-table
-  Usage: optional
-  Value type: <u32 array>
-  Definition: Contains entries for supported I3C actuators. One entry of this property is
-	of form <mid_num pid_num>.
-
-- i3c-ois-id-table
-  Usage: optional
-  Value type: <u32 array>
-  Definition: Contains entries for supported I3C OIS slaves. One entry of this property is
-	of form <mid_num pid_num>.
-
-
 Example:
 &soc {
     led_flash0: qcom,camera-flash@0 {
@@ -833,18 +723,10 @@ Example:
          switch-source = <&pmi8998_switch>;
          status = "ok";
     };
-
-    qcom,cam-i3c-id-table {
-         i3c-sensor-id-table = <0x1B0 0x0766>;
-         i3c-eeprom-id-table = <>;
-         i3c-actuator-id-table = <>;
-         i3c-ois-id-table = <>;
-         status = "disabled";
- };
 };
 
 &cam_cci0 {
-    actuator0: qcom,actuator0 {
+    actuator0: qcom,actuator@0 {
          cell-index = <0>;
          reg = <0x0>;
          compatible = "qcom,actuator";
@@ -858,7 +740,7 @@ Example:
          rgltr-load-current = <100000>;
     };
 
-    ois0: qcom,ois0 {
+	ois0: qcom,ois@0 {
          cell-index = <0>;
          reg = <0x0>;
          compatible = "qcom,ois";
@@ -875,18 +757,13 @@ Example:
     qcom,cam-res-mgr {
          compatible = "qcom,cam-res-mgr";
          status = "ok";
-         gpios-shared = <18 19>;
-	 gpios-shared-pinctrl = <408 409>;
-	 shared-pctrl-gpio-names = "mclk0", "mclk1";
-         pinctrl-names = "mclk0_active", "mclk0_suspend",
-		"mclk1_active", "mclk1_suspend";
-         pinctrl-0 = <&cam_sensor_mclk0_active>;
-	 pinctrl-1 = <&cam_sensor_mclk0_suspend>;
-	 pintcrl-2 = <&cam_sensor_mclk1_active>;
-	 pinctrl-3 = <&cam_sensor_mclk1_suspend>;
+         shared-gpios = <18 19>;
+         pinctrl-names = "cam_res_mgr_default", "cam_res_mgr_suspend";
+         pinctrl-0 = <&cam_shared_clk_active &cam_res_mgr_active>;
+         pinctrl-1 = <&cam_shared_clk_suspend &cam_res_mgr_suspend>;
     };
 
-    qcom,cam-sensor0 {
+    qcom,cam-sensor@0 {
          cell-index = <0>;
          compatible = "qcom,camera";
          reg = <0x0>;
@@ -907,7 +784,6 @@ Example:
          regulator-names = "cam_vio", "cam_vana", "cam_vdig",
                 "cam_clk", "cam_bob";
          rgltr-cntrl-support;
-         aon-camera-id = <AON_CAM1>;
          pwm-switch;
          rgltr-min-voltage = <0 2800000 1200000 0 3008000>;
          rgltr-max-voltage = <0 2800000 1200000 0 4000000>;
@@ -940,132 +816,4 @@ Example:
          clock-cntl-leveli = "turbo";
          clock-rates = <24000000>;
     };
-
-    qcom,cam-tpg0 {
-         cell-index = <4>;
-         compatible = "qcom,cam-sensor";
-         csiphy-sd-index = <4>;
-         sensor-position-roll = <270>;
-         sensor-position-pitch = <0>;
-         sensor-position-yaw = <180>;
-         gpios = <&tlmm 30 0>,
-               <&tlmm 35 0>;
-         gpio-reset = <1>;
-         gpio-req-tbl-num = <0 1>;
-         gpio-req-tbl-flags = <1 0>;
-         gpio-req-tbl-label = "CAMIF_MCLK1",
-                         "CAM_RESET1";
-         sensor-mode = <0>;
-         status = "ok";
-         clocks = <&gcc GCC_CAMSS_MCLK1_CLK>;
-         clock-names = "cam_clk";
-         clock-cntl-level = "turbo";
-         clock-rates = <19200000>;
-    };
-};
-
-&i3c0 {
-	se-clock-frequency = <100000000>;
-	i3c-scl-hz = <12500000>;
-	dfs-index = <0>;
-	i2c-scl-hz = <100000>;
-	compatible = "qcom,geni-i3c", "simple-bus";
-	status = "ok";
-
-	actuator_i3c_triple_wide: qcom,actuator1@c {
-		cell-index = <1>;
-		compatible = "qcom,cam-i2c-actuator", "qcom,actuator";
-		reg = <0x0C 0x00 0x10>;
-		cam_vaf-supply = <&L7N>;
-		i3c-i2c-target;
-		regulator-names = "cam_vaf";
-		rgltr-cntrl-support;
-		rgltr-min-voltage = <2960000>;
-		rgltr-max-voltage = <2960000>;
-		rgltr-load-current = <103000>;
-		status = "ok";
-	};
-
-	eeprom_i3c_wide: qcom,eeprom2@50 {
-		cell-index = <2>;
-		reg = <0x50 0x00 0x10>;
-		compatible = "qcom,cam-i2c-eeprom", "qcom,eeprom";
-		cam_vio-supply = <&L5N>;
-		cam_vdig-supply = <&L1N>;
-		cam_clk-supply = <&cam_cc_titan_top_gdsc>;
-		cam_vana-supply = <&L7M>;
-		cam_vaf-supply = <&L7N>;
-		cam_v_custom1-supply = <&L5M>;
-		i3c-i2c-target;
-		regulator-names = "cam_vio", "cam_vdig", "cam_clk", "cam_vana",
-			"cam_vaf", "cam_v_custom1";
-		rgltr-cntrl-support;
-		rgltr-min-voltage = <1800000 1104000 0 2904000 2960000 1800000>;
-		rgltr-max-voltage = <1800000 1104000 0 2904000 2960000 1800000>;
-		rgltr-load-current = <3500 913200 0 91300 103000 63100>;
-		gpio-no-mux = <0>;
-		pinctrl-names = "cam_default", "cam_suspend";
-		pinctrl-0 = <&cam_sensor_mclk2_active
-				&cam_sensor_active_rst2>;
-		pinctrl-1 = <&cam_sensor_mclk2_suspend
-				&cam_sensor_suspend_rst2>;
-		gpios = <&tlmm 102 0>,
-			<&tlmm 118 0>;
-		gpio-reset = <1>;
-		gpio-req-tbl-num = <0 1>;
-		gpio-req-tbl-flags = <1 0>;
-		gpio-req-tbl-label = "CAMIF_MCLK2",
-					"CAM_RESET2";
-		clocks = <&camcc CAM_CC_MCLK2_CLK>;
-		clock-names = "cam_clk";
-		clock-cntl-level = "nominal";
-		clock-rates = <24000000>;
-		status = "ok";
-	};
-
-	qcom,cam-sensor@34,36007660000 {
-		cell-index = <2>;
-		reg = <0x34 0x360 0x07660000>;
-		assigned-address = <0xa>;
-		scl-hz = <4000000>;
-		compatible = "qcom,cam-sensor";
-		csiphy-sd-index = <2>;
-		sensor-position-roll = <90>;
-		sensor-position-pitch = <0>;
-		sensor-position-yaw = <180>;
-		actuator-src = <&actuator_i3c_triple_wide>;
-		eeprom-src = <&eeprom_i3c_wide>;
-		led-flash-src = <&led_flash_triple_rear_wide>;
-		cam_vio-supply = <&L5N>;
-		cam_vdig-supply = <&L1N>;
-		cam_clk-supply = <&cam_cc_titan_top_gdsc>;
-		cam_vana-supply = <&L7M>;
-		cam_vaf-supply = <&L7N>;
-		cam_v_custom1-supply = <&L5M>;
-		i3c-target;
-		regulator-names = "cam_vio", "cam_vdig", "cam_clk", "cam_vana",
-			"cam_vaf", "cam_v_custom1";
-		rgltr-cntrl-support;
-		rgltr-min-voltage = <1800000 1104000 0 2904000 2960000 1800000>;
-		rgltr-max-voltage = <1800000 1104000 0 2904000 2960000 1800000>;
-		rgltr-load-current = <3500 913200 0 91300 103000 63100>;
-		gpio-no-mux = <0>;
-		pinctrl-names = "cam_default", "cam_suspend";
-		pinctrl-0 = <&cam_sensor_mclk2_active
-				 &cam_sensor_active_rst2>;
-		pinctrl-1 = <&cam_sensor_mclk2_suspend
-				 &cam_sensor_suspend_rst2>;
-		gpios = <&tlmm 102 0>,
-			<&tlmm 118 0>;
-		gpio-reset = <1>;
-		gpio-req-tbl-num = <0 1>;
-		gpio-req-tbl-flags = <1 0>;
-		gpio-req-tbl-label = "CAMIF_MCLK2",
-					"CAM_RESET2";
-		clocks = <&camcc CAM_CC_MCLK2_CLK>;
-		clock-names = "cam_clk";
-		clock-cntl-level = "nominal";
-		clock-rates = <24000000>;
-		status = "ok";
-	};
 };
